@@ -3,17 +3,19 @@
 
 usage: gen_tables.py OUT.h
 
-Every table and constant here is read out of model/prismania.py as it stands, so the C model has
-the same numbers as the Python one and as the chip's ROMs (rtl/gen_tables.py reads the same
-arrays).  Nothing is worked out a second time.  The colors that the Python model writes in place
-as '#rrggbb' are listed below by the name the C model knows them by: if one changes in the model
-it has to change here, and web/check_web.py says so (the frames stop matching).
+Every table and constant here is read out of the chip's model/prismania.py as it stands (the
+chip's repository is found by chip_files.py), so the C model has the same numbers as the Python
+one and as the chip's ROMs (the chip's rtl/gen_tables.py reads the same arrays).  Nothing is
+worked out a second time.  The colors that the Python model writes in place as '#rrggbb' are
+listed below by the name the C model knows them by: if one changes in the model it has to change
+here, and check_web.py says so (the frames stop matching).
 """
 import pathlib
 import sys
 import numpy as np
+import chip_files
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "model"))
+sys.path.insert(0, str(chip_files.root / "model"))
 import prismania as model
 
 lines = []
@@ -155,5 +157,5 @@ for name in ("BOLT_LENGTH", "BOLT_CORE", "BOLT_EDGE", "BACKDROP_FAINT"):
 
 out = pathlib.Path(sys.argv[1])
 out.parent.mkdir(parents=True, exist_ok=True)
-out.write_text("// Written by web/gen_tables.py from model/prismania.py: do not edit.\n#include <stdint.h>\n" + "\n".join(lines) + "\n")
+out.write_text("// Written by gen_tables.py from the chip's model/prismania.py: do not edit.\n#include <stdint.h>\n" + "\n".join(lines) + "\n")
 print("wrote", out, "with", sum(1 for line in lines if line.startswith("static const")), "tables")

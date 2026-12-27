@@ -3,19 +3,20 @@
 
 usage: make_site.py OUT_DIRECTORY
 
-Copies web/site/ (the page itself) there, and beside it the design's Verilog for the page's
-source pane: the files info.yaml names, in its order (project.v first), then the tables they
-include (src/*.vh).  sources.json is the list the page reads.  The model, fp_model.wasm, is the
-Makefile's to put there.
+Copies site/ (the page itself) there, and beside it the design's Verilog for the page's
+source pane, out of the chip's repository (which chip_files.py finds): the files its info.yaml
+names, in its order (project.v first), then the tables they include (src/*.vh).  sources.json
+is the list the page reads.  The model, fp_model.wasm, is the Makefile's to put there.
 """
 import json
 import pathlib
 import re
 import shutil
 import sys
+import chip_files
 
 here = pathlib.Path(__file__).resolve().parent
-root = here.parent
+root = chip_files.root
 out = pathlib.Path(sys.argv[1])
 (out / "src").mkdir(parents=True, exist_ok=True)
 

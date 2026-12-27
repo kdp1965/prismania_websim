@@ -34,8 +34,9 @@ body {
 
 header {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: 16px;
+    gap: 4px 16px;
     padding: 10px 16px;
     border-bottom: 1px solid var(--edge);
 }
@@ -51,6 +52,24 @@ h1 {
 .tagline {
     margin: 0;
     color: var(--quiet);
+}
+
+/* The links to the two repositories, at the right end of the header.  Underlined, so that they
+   read as links by more than their color. */
+.links {
+    display: flex;
+    gap: 16px;
+    margin-left: auto;
+    white-space: nowrap;
+}
+
+.links a {
+    color: var(--text);
+    text-decoration: underline;
+}
+
+.links a:hover {
+    color: var(--bright);
 }
 
 main {
@@ -229,7 +248,7 @@ main {
     border: 3px solid #ffffff;
 }
 
-.switch button:focus-visible, .reset:focus-visible, .toolbar select:focus-visible, #code:focus-visible {
+.switch button:focus-visible, .reset:focus-visible, .toolbar select:focus-visible, #code:focus-visible, .links a:focus-visible {
     outline: 2px solid #9cc4ff;
     outline-offset: 2px;
 }

@@ -5,7 +5,7 @@
  * that changes once a frame, and nothing else.  The RTL is checked against it pixel for pixel.
  * fp_model.c is that same arithmetic in C, written to be quick: it works a pixel out only where
  * a layer can put something on it, and looks up what the chip has to compute (the polar
- * converter's answer, the hashes).  web/check_web.py holds it to the Python model on every pixel.
+ * converter's answer, the hashes).  check_web.py holds it to the Python model on every pixel.
  *
  * One frame, as a page or a bench uses it:
  *

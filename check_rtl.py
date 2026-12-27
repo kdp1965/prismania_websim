@@ -3,7 +3,7 @@
 
 usage: check_rtl.py
 
-model/prismania.py says what a frame of a program looks like, and web/check_web.py holds the
+model/prismania.py says what a frame of a program looks like, and check_web.py holds the
 web model to it.  It does not say how the chip gets from frame to frame around a reset, a
 frozen frame or a change of program: that is src/fp_player.v and src/project.v.  So here the
 web model's frames are compared, pixel for pixel, with the pins of the RTL in Verilator (the
@@ -19,15 +19,18 @@ benches rtl/Makefile builds, with the flash model on the wrapper's pins), run th
   cycling            from program 5 through 6, 7, 0 and 1, eight frames each (the bench's chip
                      is built with CYCLE_BITS = 3), every frame of the run; and with the freeze
                      pin held across a change, which waits for it
+
+model/, src/ and rtl/ are the chip's repository's, which chip_files.py finds.
 """
 import os
 import pathlib
 import subprocess
 import sys
 import numpy as np
+import chip_files
 
 here = pathlib.Path(__file__).resolve().parent
-rtl = here.parent / "rtl" / "build"
+rtl = chip_files.root / "rtl" / "build"
 build = here / "build"
 W, H = 640, 480
 

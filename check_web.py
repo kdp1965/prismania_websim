@@ -17,15 +17,18 @@ Then the programs from the flash (build/flash.bin, which model/flash_image.py wr
 reset with the flash's image in the model's flash, against what rtl/player_expected.py says
 the program shows: the same answer rtl/check_player.py holds the RTL and the netlist to.  A
 program's frame 0 is the chip's own show (the memory is being loaded), and it plays from frame 1.
+
+model/ and rtl/ are the chip's repository's, which chip_files.py finds.
 """
 import pathlib
 import subprocess
 import sys
 import numpy as np
+import chip_files
 
 here = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(here.parent / "model"))
-sys.path.insert(0, str(here.parent / "rtl"))
+sys.path.insert(0, str(chip_files.root / "model"))
+sys.path.insert(0, str(chip_files.root / "rtl"))
 import prismania
 import player_expected
 

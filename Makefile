@@ -12,33 +12,51 @@
 #   make serve       serve build/site at http://localhost:8017/ (PORT=... for another)
 #   make clean
 #
-# Needs: the Python the model runs in (numpy, Pillow), a C compiler, Emscripten (emcc) and Node;
-# check_rtl needs Verilator as well (it builds rtl/'s benches).
-PYTHON ?= ../../ttihp27a-um-pettit-flying-prisms/.venv-tt/bin/python
+# The model is made from the chip's own files (its Python model, its pictures, its Verilog), which
+# are in the chip's repository and not in this one:
+#
+#   https://github.com/kdp1965/ttihp27a_um_flying_prismania
+#
+# CHIP is where that is checked out: by default a directory of that name beside this one.  Say
+# another on the command line (make CHIP=path/to/it), or in a file config.mk here, which git
+# ignores and which can set any of the names below:
+#
+#   CHIP   = ../my-checkout-of-the-chip
+#   PYTHON = ../my-venv/bin/python
+#
+# Needs: a Python with numpy and Pillow (what the chip's model runs in), a C compiler, Emscripten
+# (emcc) and Node; check_rtl needs Verilator as well (it builds the benches of the chip's rtl/).
+-include config.mk
+
+CHIP   ?= ../ttihp27a_um_flying_prismania
+PYTHON ?= python3
 CC     ?= cc
 EMCC   ?= emcc
 NODE   ?= node
 PORT   ?= 8017
+
+# The scripts find the chip's repository by this (chip_files.py), wherever they are run from.
+export FP_CHIP := $(abspath $(CHIP))
 
 # What the page and the benches call in the model.
 EXPORTS = _fp_init,_fp_reset,_fp_render,_fp_step,_fp_picture,_fp_rgba,_fp_frame,_fp_frame_number,_fp_light_age,_fp_flash,_fp_flash_size,_fp_flash_present,_fp_program,_fp_set_cycle_frames
 
 MODEL    = fp_model.c fp_model.h build/fp_tables.h
 SITE     = $(wildcard site/*)
-SOURCES  = $(wildcard ../src/*.v ../src/*.vh) ../info.yaml
-PICTURES = $(wildcard ../model/sprites/*.png ../model/sprites/*.txt)
+SOURCES  = $(wildcard $(CHIP)/src/*.v $(CHIP)/src/*.vh) $(CHIP)/info.yaml
+PICTURES = $(wildcard $(CHIP)/model/sprites/*.png $(CHIP)/model/sprites/*.txt)
 
 all: build/site/fp_model.wasm build/site/flash.bin.gz build/site/index.html
 
-# The model's tables, read out of the Python model.
-build/fp_tables.h: gen_tables.py ../model/prismania.py
+# The model's tables, read out of the chip's Python model.
+build/fp_tables.h: gen_tables.py chip_files.py $(CHIP)/model/prismania.py
 	@mkdir -p build
 	$(PYTHON) gen_tables.py build/fp_tables.h
 
 # The flash's image, as the QSPI Pmod is given it: what programs 1 to 7 are read from.
-build/flash.bin: ../model/flash_image.py ../model/prismania.py $(PICTURES)
+build/flash.bin: $(CHIP)/model/flash_image.py $(CHIP)/model/prismania.py $(PICTURES)
 	@mkdir -p build
-	$(PYTHON) ../model/flash_image.py build/flash.bin
+	$(PYTHON) $(CHIP)/model/flash_image.py build/flash.bin
 
 # The same for the page, packed: 8 MB that is mostly empty.
 build/site/flash.bin.gz: build/flash.bin
@@ -55,16 +73,20 @@ build/site/fp_model.wasm: $(MODEL)
 	$(EMCC) -O3 -Wall -Wno-missing-braces -Ibuild fp_model.c -o build/site/fp_model.wasm --no-entry \
 	    -sSTANDALONE_WASM=1 -sINITIAL_MEMORY=50331648 -sEXPORTED_FUNCTIONS=$(EXPORTS)
 
-# The page's own files and the Verilog it shows.
-build/site/index.html: $(SITE) $(SOURCES) make_site.py
+# The page's own files and the chip's Verilog that it shows.
+build/site/index.html: $(SITE) $(SOURCES) make_site.py chip_files.py
 	$(PYTHON) make_site.py build/site
 
 check: build/fp_native build/flash.bin build/site/fp_model.wasm
 	$(PYTHON) check_web.py
 	sh check_wasm.sh $(NODE)
 
+# The benches are the chip's, built in its rtl/ by its own Makefile with its own settings.
+# MAKEOVERRIDES is emptied so that names given on this command line (PYTHON=..., a path that is
+# relative to this directory) are not handed on to that Makefile, where they would mean another.
+MAKEOVERRIDES =
 check_rtl: build/fp_native build/flash.bin
-	$(MAKE) -C ../rtl build/obj_player/Vfp_player_tb build/obj_cycle/Vfp_player_tb
+	$(MAKE) -C $(CHIP)/rtl build/obj_player/Vfp_player_tb build/obj_cycle/Vfp_player_tb
 	$(PYTHON) check_rtl.py
 
 time: build/fp_native build/flash.bin build/site/fp_model.wasm

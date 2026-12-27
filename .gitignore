@@ -1,0 +1,11 @@
+# Build output.
+build/
+
+# This machine's own settings for the Makefile (where the chip's repository is, which Python).
+config.mk
+
+# A checkout of the chip's repository inside this one, as the pages workflow makes it.
+chip/
+
+__pycache__/
+.DS_Store

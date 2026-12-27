@@ -1,18 +1,34 @@
-# The web model
+# Prismania websim
 
-Flying Prismania's picture in a browser, at the chip's own 60 frames a second, without
-simulating the chip.
+**[Watch it: https://kdp1965.github.io/prismania_websim/](https://kdp1965.github.io/prismania_websim/)**
+
+The picture of [Flying Prismania](https://github.com/kdp1965/ttihp27a_um_flying_prismania), a
+Tiny Tapeout VGA chip, in a browser at the chip's own 60 frames a second, without simulating
+the chip.
 
 An RTL simulation has to do 800 x 525 clocks for every frame, 25.2 million a second for real
 time. This design, compiled by Verilator at `-O3`, does 4.1 million on a fast laptop: 10 frames
-a second. The model here does not simulate. It is `model/prismania.py`, the arithmetic of the
-picture that the RTL is checked against pixel for pixel, written in C and compiled to
-WebAssembly, so a visitor's browser runs it as it is: nothing to install or compile.
+a second. The model here does not simulate. It is the chip's `model/prismania.py`, the
+arithmetic of the picture that the RTL is checked against pixel for pixel, written in C and
+compiled to WebAssembly, so a visitor's browser runs it as it is: nothing to install or compile.
 
 It plays all eight programs. Programs 1 to 7 are read from the image of the QSPI Pmod's flash,
-the same 8 MB that `model/flash_image.py` writes for the board, at the chip's addresses: the
-memory's 2 KB, a script's row for every frame, the pictures. So one file is what the board and
-the page show.
+the same 8 MB that the chip's `model/flash_image.py` writes for the board, at the chip's
+addresses: the memory's 2 KB, a script's row for every frame, the pictures. So one file is what
+the board and the page show.
+
+## This repository and the chip's
+
+Here are the model in C, the page, and the checks. What they are made from and checked against
+is in the chip's repository,
+[ttihp27a_um_flying_prismania](https://github.com/kdp1965/ttihp27a_um_flying_prismania): its
+Python model and pictures (`model/`), its expected frames and Verilator benches (`rtl/`), and
+the Verilog that the page shows (`src/`, in the order of `info.yaml`). Paths below that begin
+with `model/`, `rtl/`, `src/` or `docs/` are that repository's.
+
+Nothing of the chip's is copied here. The Makefile reads it from a checkout of the chip's
+repository, `CHIP`, and so builds the page of whichever commit of the chip is checked out
+there.
 
 ## The page
 
@@ -31,11 +47,14 @@ The page resets the chip when one of pins 2 to 7 changes, since the chip reads t
 reset. There is no clock to set here. (The chip itself needs 25.175 MHz for program 0 alone
 and 50.35 MHz for anything else, and tells which it has from pins 2 to 5.)
 
-The address can say where to start: `?program=3`, `?program=7&galaxy=2`, `?cycle=1`, or all
-eight pins as `?ui=0x5c`. `?benchmark=600` works out 600 frames as fast as they go and says
-how long a frame took.
+The address can say where to start:
+[`?program=3`](https://kdp1965.github.io/prismania_websim/?program=3),
+[`?program=7&galaxy=2`](https://kdp1965.github.io/prismania_websim/?program=7&galaxy=2),
+[`?cycle=1`](https://kdp1965.github.io/prismania_websim/?cycle=1), or all eight pins as
+`?ui=0x5c`. `?benchmark=600` works out 600 frames as fast as they go and says how long a frame
+took.
 
-**Another flash image.** "The flash's image" on the page takes a file that
+**Another flash image.** "The flash's image" on the page takes a file that the chip's
 `model/flash_image.py` has written (as it is, or gzipped) in place of the one the page came
 with. That is how to show pictures, bodies, walls and scripts of your own for now: put them
 where `model/flash_image.py` reads them, write the image, choose it on the page. The page
@@ -46,16 +65,28 @@ does not turn a picture into flash contents itself yet.
 | File | What it is |
 |---|---|
 | `fp_model.c`, `fp_model.h` | The model: the sequencer's step once a frame, the player, and the picture of a frame |
-| `gen_tables.py` | Writes `build/fp_tables.h`: every table and constant, read out of the Python model |
+| `gen_tables.py` | Writes `build/fp_tables.h`: every table and constant, read out of the chip's Python model |
 | `fp_native.c` | The model on this machine: frames to a file for the checks, timing, a checksum |
 | `time_wasm.mjs` | The same three things for the WebAssembly build, under Node |
 | `check_web.py` | Compares the C model's frames with the Python model's |
 | `check_rtl.py` | Compares the C model's frames with the RTL's pins, in Verilator |
 | `check_wasm.sh` | Compares the WebAssembly build with the C model, by checksums |
 | `site/` | The page: `index.html`, `style.css`, `main.js` |
-| `make_site.py` | Puts the page together in `build/site`, with the Verilog it shows |
+| `make_site.py` | Puts the page together in `build/site`, with the chip's Verilog that it shows |
+| `chip_files.py` | Where the chip's repository is checked out, for the scripts above |
+| `.github/workflows/pages.yaml` | Builds the page, checks it, and publishes it to GitHub Pages |
 
 ## Using it
+
+The chip's repository goes beside this one. It holds the chip's layout as well, which is
+large; the model needs only three of its directories, and a sparse clone fetches only those:
+
+```
+git clone --depth 1 --filter=blob:none --sparse https://github.com/kdp1965/ttihp27a_um_flying_prismania
+git -C ttihp27a_um_flying_prismania sparse-checkout set model rtl src
+git clone https://github.com/kdp1965/prismania_websim
+cd prismania_websim
+```
 
 ```
 make             # the page, in build/site
@@ -65,10 +96,33 @@ make time        # how long a frame of each program takes
 make serve       # http://localhost:8017/
 ```
 
-It needs the Python that the model runs in (numpy, Pillow), a C compiler, Emscripten and Node,
-and for `check_rtl` Verilator. The page itself needs none of them: `build/site` is plain files
-for any web server (`index.html`, `style.css`, `main.js`, `fp_model.wasm`, `flash.bin.gz`,
-`sources.json`, `src/`).
+It needs a Python with numpy and Pillow (what the chip's model runs in), a C compiler,
+Emscripten and Node, and for `check_rtl` Verilator. The page itself needs none of them:
+`build/site` is plain files for any web server (`index.html`, `style.css`, `main.js`,
+`fp_model.wasm`, `flash.bin.gz`, `sources.json`, `src/`).
+
+With the chip's repository somewhere else, or another Python, say so on the command line
+(`make CHIP=../my-checkout PYTHON=../my-venv/bin/python`) or in a file `config.mk` here, which
+git ignores:
+
+```
+CHIP   = ../my-checkout
+PYTHON = ../my-venv/bin/python
+```
+
+## The page on GitHub Pages
+
+`.github/workflows/pages.yaml` checks out this repository and the chip's `main`, builds the
+page, runs `make check`, and publishes `build/site` if the check passes. It runs on every push
+to `main` here.
+
+A change to the chip's repository starts nothing here. To bring the page up to date after one,
+run the workflow by hand: Actions, "pages", "Run workflow". It can be given another branch, tag
+or commit of the chip to make the page from. The run's summary says which commit of the chip
+the page was made from.
+
+The workflow does not run `make check_rtl` (it has no Verilator); that one is run on a
+developer's machine.
 
 ## How it stays the chip's picture
 
@@ -106,14 +160,14 @@ are compared with the RTL's pins in Verilator, run the same way:
 - program 0 alone with pins 7 and 6 high, for which the RTL's bench gives the chip one clock a
   pixel: the chip takes its clock for the slow one whatever the galaxy's pins say.
 
-So: the hardened netlist and the RTL match the Python model (`rtl/`), the C model matches the
-Python model and the RTL, and the WebAssembly build matches the C model.
+So: the hardened netlist and the RTL match the Python model (the chip's `rtl/`), the C model
+matches the Python model and the RTL, and the WebAssembly build matches the C model.
 
 **Where it is the chip and not the Python model.** The chip's polar converter keeps ten bits
 of the radius, so a radius of 1,024 or more wraps; the Python model does not wrap. The model
 here wraps, as the chip does. No radius is that large unless a script tilts the view with its
-center far from the middle of the screen (`docs/info.md` says where to keep it), which no
-script on the flash does, so no check here reaches it.
+center far from the middle of the screen (the chip's `docs/info.md` says where to keep it),
+which no script on the flash does, so no check here reaches it.
 
 ## Why it is quick
 

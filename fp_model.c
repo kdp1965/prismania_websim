@@ -17,7 +17,7 @@
  *                    pixel this frame (it is off, or too far) is not looked at there
  *   shooting stars   only the stretch of the path where the star is
  *
- * None of that changes a pixel: web/check_web.py compares whole frames with the Python model.
+ * None of that changes a pixel: check_web.py compares whole frames with the Python model.
  *
  * The player's programs (1 to 7) are here too, read from the flash's image as src/fp_player.v
  * reads the flash: the memory's 2 KB, a script's row for every frame, pictures.  See "The
