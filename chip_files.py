@@ -6,6 +6,7 @@ this repository.  They are in the chip's:
     https://github.com/kdp1965/ttihp27a_um_flying_prismania
 
     model/      the Python model (prismania.py), the flash's image (flash_image.py), the pictures
+    art/, ref/  what the Python model reads: the wings' tables, the sky, the reference's numbers
     rtl/        the frames a program has to show (player_expected.py), the Verilator benches
     src/        the Verilog that the page shows
     info.yaml   the order the page lists the Verilog in

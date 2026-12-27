@@ -45,16 +45,18 @@ MODEL    = fp_model.c fp_model.h build/fp_tables.h
 SITE     = $(wildcard site/*)
 SOURCES  = $(wildcard $(CHIP)/src/*.v $(CHIP)/src/*.vh) $(CHIP)/info.yaml
 PICTURES = $(wildcard $(CHIP)/model/sprites/*.png $(CHIP)/model/sprites/*.txt)
+# What the chip's Python model reads when it is loaded: the wings' tables, the sky, the reference's numbers.
+PYMODEL  = $(CHIP)/model/prismania.py $(wildcard $(CHIP)/art/*.npy) $(CHIP)/ref/sky.png $(CHIP)/ref/info.json
 
 all: build/site/fp_model.wasm build/site/flash.bin.gz build/site/index.html
 
 # The model's tables, read out of the chip's Python model.
-build/fp_tables.h: gen_tables.py chip_files.py $(CHIP)/model/prismania.py
+build/fp_tables.h: gen_tables.py chip_files.py $(PYMODEL)
 	@mkdir -p build
 	$(PYTHON) gen_tables.py build/fp_tables.h
 
 # The flash's image, as the QSPI Pmod is given it: what programs 1 to 7 are read from.
-build/flash.bin: $(CHIP)/model/flash_image.py $(CHIP)/model/prismania.py $(PICTURES)
+build/flash.bin: $(CHIP)/model/flash_image.py $(PYMODEL) $(PICTURES)
 	@mkdir -p build
 	$(PYTHON) $(CHIP)/model/flash_image.py build/flash.bin
 

@@ -41,6 +41,7 @@ jobs:
 
       # Only the directories the model is made from and checked against (and the files at the
       # top, info.yaml among them): the chip's repository holds its layout too, which is large.
+      # The Python model reads the wings' tables from art/ and the sky from ref/.
       - name: The chip's repository (its Python model, its pictures, its Verilog)
         uses: actions/checkout@v7
         with:
@@ -48,7 +49,9 @@ jobs:
           ref: ${{ inputs.chip_ref || 'main' }}
           path: chip
           sparse-checkout: |
+            art
             model
+            ref
             rtl
             src
 

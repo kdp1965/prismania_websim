@@ -22,9 +22,10 @@ the board and the page show.
 Here are the model in C, the page, and the checks. What they are made from and checked against
 is in the chip's repository,
 [ttihp27a_um_flying_prismania](https://github.com/kdp1965/ttihp27a_um_flying_prismania): its
-Python model and pictures (`model/`), its expected frames and Verilator benches (`rtl/`), and
-the Verilog that the page shows (`src/`, in the order of `info.yaml`). Paths below that begin
-with `model/`, `rtl/`, `src/` or `docs/` are that repository's.
+Python model and pictures (`model/`, and the tables that the model reads from `art/` and
+`ref/`), its expected frames and Verilator benches (`rtl/`), and the Verilog that the page
+shows (`src/`, in the order of `info.yaml`). Paths below that begin with `model/`, `rtl/`,
+`src/` or `docs/` are that repository's.
 
 Nothing of the chip's is copied here. The Makefile reads it from a checkout of the chip's
 repository, `CHIP`, and so builds the page of whichever commit of the chip is checked out
@@ -79,11 +80,12 @@ does not turn a picture into flash contents itself yet.
 ## Using it
 
 The chip's repository goes beside this one. It holds the chip's layout as well, which is
-large; the model needs only three of its directories, and a sparse clone fetches only those:
+large; the model needs only five of its directories and the files at its top, and a sparse
+clone fetches only those:
 
 ```
 git clone --depth 1 --filter=blob:none --sparse https://github.com/kdp1965/ttihp27a_um_flying_prismania
-git -C ttihp27a_um_flying_prismania sparse-checkout set model rtl src
+git -C ttihp27a_um_flying_prismania sparse-checkout set art model ref rtl src
 git clone https://github.com/kdp1965/prismania_websim
 cd prismania_websim
 ```
