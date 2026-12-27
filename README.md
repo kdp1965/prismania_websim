@@ -45,8 +45,8 @@ and the eight `ui_in` pins as switches (click one, or press its number; `R` rese
 | 6, 7 | Which of program 7's four galaxies, read at reset |
 
 The page resets the chip when one of pins 2 to 7 changes, since the chip reads those only at
-reset. There is no clock to set here. (The chip itself needs 25.175 MHz for program 0 alone
-and 50.35 MHz for anything else, and tells which it has from pins 2 to 5.)
+reset. There is no clock to set here. (The chip itself needs 50.35 MHz, twice the pixel rate,
+whatever it plays.)
 
 The address can say where to start:
 [`?program=3`](https://kdp1965.github.io/prismania_websim/?program=3),
@@ -159,8 +159,8 @@ are compared with the RTL's pins in Verilator, run the same way:
 - cycling from program 5 through 6, 7, 0 and 1, every frame, with the bench's eight frames a
   program; the same with the freeze pin held across a change, which waits for it; and cycling
   that starts on program 0;
-- program 0 alone with pins 7 and 6 high, for which the RTL's bench gives the chip one clock a
-  pixel: the chip takes its clock for the slow one whatever the galaxy's pins say.
+- program 0 alone with the flash there and pins 7 and 6 high: the chip's own show, whatever
+  the galaxy's pins say.
 
 So: the hardened netlist and the RTL match the Python model (the chip's `rtl/`), the C model
 matches the Python model and the RTL, and the WebAssembly build matches the C model.

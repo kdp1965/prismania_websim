@@ -105,9 +105,9 @@ compare("cycling from program 5, eight frames each", "obj_cycle", 5, list(range(
 compare("cycling from program 5, freeze held during frames 6 to 10", "obj_cycle", 5, list(range(24)), cycle=8, buttons=["freeze=6:11"])
 compare("cycling from program 2 with galaxy 3 on its pins", "obj_cycle", 2, list(range(50)), galaxy=3, cycle=8)
 
-# The clock.  The chip takes it for the slow one for program 0 alone, whatever the galaxy's pins
-# say, and the bench gives it one clock a pixel then; cycling from program 0 is the fast one.
-compare("program 0 alone: the slow clock, pins 7 and 6 high, the starburst pin held down from reset", "obj_player", 0,
+# Program 0 alone, with the flash there: the chip finds the image and asks nothing more of it,
+# whatever the galaxy's pins say.  And cycling that starts on program 0.
+compare("program 0 alone: pins 7 and 6 high, the starburst pin held down from reset", "obj_player", 0,
         [0, 1, 50, 70], galaxy=3, buttons=["burst=-1:100"])
 compare("cycling from program 0, eight frames each", "obj_cycle", 0, list(range(12)), cycle=8)
 
