@@ -35,6 +35,13 @@ EMCC   ?= emcc
 NODE   ?= node
 PORT   ?= 8017
 
+# Without the chip's repository there is nothing to build from: say so, and how to get it.
+ifneq ($(MAKECMDGOALS),clean)
+ifeq ($(wildcard $(CHIP)/model/prismania.py),)
+$(error The chip's repository is not at $(CHIP) (no model/prismania.py there).  Clone https://github.com/kdp1965/ttihp27a_um_flying_prismania beside this directory, or say where it is with CHIP=path/to/it: see the README)
+endif
+endif
+
 # The scripts find the chip's repository by this (chip_files.py), wherever they are run from.
 export FP_CHIP := $(abspath $(CHIP))
 
