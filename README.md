@@ -130,11 +130,12 @@ developer's machine.
 
 Three checks, each comparing whole frames, every pixel.
 
-**`make check`, against the Python model** (`check_web.py`): 173 frames.
+**`make check`, against the Python model** (`check_web.py`): 183 frames.
 
-- The chip's own show: 59 frames from reset (a plain hit, the first starburst, shooting stars,
-  the wrap of the prisms' 2,048-frame loop and of the frame counter at 32,768), then the two
-  buttons as `rtl/check_buttons.py` checks them on the RTL.
+- The chip's own show: 65 frames from reset (a plain hit, the first starburst, shooting stars,
+  the wrap of the prisms' 2,048-frame motion, of the scroll down's 8,192-frame loop and of the
+  frame counter at 32,768), then the two buttons as `rtl/check_buttons.py` checks them on the
+  RTL.
 - Every program from the flash, and each of program 7's four galaxies, against
   `rtl/player_expected.py`, the answer that `rtl/check_player.py` holds the RTL and the
   hardened netlist to: the program's first frames, frames of its first events, and frames late

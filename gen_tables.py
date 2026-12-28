@@ -53,7 +53,8 @@ def color(name, hex_color):
 comment("The picture and the frame counters")
 constant("W", model.W)
 constant("H", model.H)
-constant("PERIOD", model.PERIOD)                  # the prisms' motion repeats
+constant("PERIOD", model.PERIOD)                  # the prisms' motion repeats, all but the scroll down
+constant("LOOP", model.LOOP)                      # the scroll down closes too: the whole flock's loop
 constant("STAR_PERIOD", model.STAR_PERIOD)        # the frame counter wraps
 constant("OFF", model.OFF)                        # the brightness level that is no light at all
 
