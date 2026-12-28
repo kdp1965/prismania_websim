@@ -19,7 +19,7 @@
  *   flash=IMAGE     the QSPI Pmod's flash holds this image (model/flash_image.py writes one)
  *   program=N       ui_in[4:2]: the program, 0..7
  *   galaxy=N        ui_in[7:6]: which of program 7's four galaxies
- *   cycle=1         ui_in[5]: play each program for 2,048 frames, then the next
+ *   cycle=1         ui_in[5]: play each program for 1,024 frames, then the next
  *   cycle_frames=N  ... for N frames (a power of two), as the RTL's bench is built with CYCLE_BITS = 3
  *   freeze=A:B      ui_in[0] is high during frames A..B-1
  *   burst=A:B       ui_in[1] is high during frames A..B-1 (-1:B, as rtl/tb_top.cpp has it for "from reset", is 0:B here)

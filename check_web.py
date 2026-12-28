@@ -90,7 +90,8 @@ if len(sys.argv) == 1:
 # first events, and frames late in its script.
 PROGRAMS = {
     1: ("a picture behind the flock", [1, 2, 31, 68, 200, 400]),
-    2: ("the directed show", [1, 2, 12, 24, 186, 196, 215, 600, 1000, 1010, 1023, 1030, 1047, 1100, 1500, 2030, 2047, 2048, 2060, 3000, 4095]),
+    # (its round is 1,024 frames: the city's fade to black begins at 488, Paris comes up from 512, the next round from 1,024)
+    2: ("the directed show", [1, 2, 12, 24, 158, 166, 186, 342, 370, 487, 498, 511, 512, 528, 560, 1000, 1023, 1024, 1030, 1047, 1190, 2048, 2060, 3000, 4095]),
     3: ("the tunnel", [1, 2, 20, 60, 100, 140, 300, 913, 2000, 4095]),
     4: ("the tunnel with the finer wall", [1, 2, 20, 100, 180, 1933]),
     5: ("bodies between the wings", [1, 2, 45, 100, 300, 1148, 3000]),

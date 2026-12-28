@@ -41,7 +41,7 @@ and the eight `ui_in` pins as switches (click one, or press its number; `R` rese
 | 0 | Freeze |
 | 1 | Starburst (not in program 7) |
 | 2, 3, 4 | The program, read at reset |
-| 5 | Cycle through the programs, 2,048 frames each, read at reset |
+| 5 | Cycle through the programs, 1,024 frames each, read at reset |
 | 6, 7 | Which of program 7's four galaxies, read at reset |
 
 The page resets the chip when one of pins 2 to 7 changes, since the chip reads those only at

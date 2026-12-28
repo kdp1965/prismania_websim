@@ -44,7 +44,7 @@ int             fp_flash_size(void);    // its size: 8 MB
 int             fp_flash_present(void); // at the last reset a flash of ours answered: its image begins with MAGIC (the chip looks for
                                         // it after every reset; program 0 alone then asks nothing more of it)
 int             fp_program(void);       // the program playing, 0..7 (it counts on when the chip cycles)
-void            fp_set_cycle_frames(int frames);    // for a bench: how long a program plays when cycling (a power of two; 2,048 on the chip)
+void            fp_set_cycle_frames(int frames);    // for a bench: how long a program plays when cycling (a power of two; 1,024 on the chip)
 int             fp_frame_number(void);  // the chip's frame counter, 0..32767
 int             fp_light_age(void);     // frames since the last hit (255: nothing is lit), for a bench's report
 
