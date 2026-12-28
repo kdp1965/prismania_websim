@@ -1141,9 +1141,9 @@ enum {
 };
 
 // How long a program plays when the chip cycles through them: 2 ** CYCLE_BITS frames in
-// src/project.v, 2,048 on the chip.  (A bench can set it lower, as the RTL's bench does, to see
+// src/project.v, 1,024 on the chip.  (A bench can set it lower, as the RTL's bench does, to see
 // a change of program without waiting for it.)
-static int cycle_frames = 2048;
+static int cycle_frames = 1024;
 
 static const uint8_t MAGIC[8] = {0x5A, 0xA5, 0x3C, 0xC3, 0x0F, 0xF0, 0x69, 0x96};
 
@@ -1560,7 +1560,7 @@ void fp_render(void)
 //   line 480   the player reads the script's row of this frame (every frame, frozen or not: so
 //              in the first frozen frame of a scripted program the picture is the next row's)
 //   line 523   the freeze pin is looked at
-//   line 524   cycling: after a program's 2,048th frame the chip resets itself for the next
+//   line 524   cycling: after a program's 1,024th frame the chip resets itself for the next
 //              program, unless frozen; else the sequencer steps (the row's number is its
 //              dice) and the frame counter counts
 //
