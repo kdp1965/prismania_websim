@@ -1164,7 +1164,7 @@ typedef struct {
 static int program_number;              // the program: ui_in[4:2] at reset, counted on when the chip cycles
 static int cycling;                     // ui_in[5] at reset: play each program in turn
 static int galaxy_number;               // ui_in[7:6] at reset: which of program 7's four galaxies
-static int flash_present;               // a flash of ours answers: MAGIC is there, and the chip reads it (not for program 0 alone)
+static int flash_present;               // a flash of ours answers: MAGIC is there (the chip looks for it after every reset)
 static int playing;                     // the program's memory is loaded (the player's SHOWING)
 static int streaming;                   // ... and a frame has begun since then: the program draws
 static Row row;                         // the row read in the last blanking
@@ -1488,15 +1488,14 @@ void fp_init(void)
 }
 
 // The chip's reset.  The program, the cycle bit and the galaxy's number are read from the pins
-// here and held.  The same pins tell the chip which clock it has (src/project.v): the slow one
-// for program 0 alone, and with that it does not drive the flash's pins; the fast one, which
-// the flash needs, for any other program and for cycling.
+// here and held.  Whatever they say, the chip then looks for its image in the flash
+// (src/project.v): program 0 alone asks nothing more of it, and plays the same with no flash.
 void fp_reset(int ui_in)
 {
     program_number = (ui_in >> 2) & 7;
     cycling        = (ui_in >> 5) & 1;
     galaxy_number  = (ui_in >> 6) & 3;
-    flash_present  = (program_number != 0 || cycling) && memcmp(flash, MAGIC, sizeof MAGIC) == 0;
+    flash_present  = memcmp(flash, MAGIC, sizeof MAGIC) == 0;
     program_start();
 }
 
