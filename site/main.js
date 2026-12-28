@@ -13,7 +13,7 @@
 
 const WIDTH = 640, HEIGHT = 480;
 
-// 640 x 480 at 60 Hz from a 25.175 MHz clock: 800 x 525 clocks a frame, 59.94 frames a second.
+// 640 x 480 at 60 Hz from a 25.175 MHz pixel clock: 800 x 525 pixel clocks a frame, 59.94 frames a second.
 const FRAMES_A_SECOND = 25175000 / (800 * 525);
 
 // What each pin of ui_in does on the chip (src/project.v).
