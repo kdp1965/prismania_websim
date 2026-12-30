@@ -349,7 +349,10 @@ static void stars_add(int frame)
 // The birds
 // ==================================================================================================
 
-// Where the scroll of a plane has got to: scroll() in the model.
+// Where the scroll of a plane has got to by 'frame' (0 .. LOOP - 1): scroll() in the model.
+// Left it is 5/16 pixel a frame times the plane's speed, a whole number of worlds every PERIOD
+// frames.  Down it is 75/256 line a frame times the speed: 600 lines every PERIOD frames, a world
+// and a quarter, so the planes are all back where they were after four of them (LOOP).
 static inline int scroll_x(int speed, int frame)
 {
     return modulo((5 * speed * frame) >> 4, W);
@@ -357,7 +360,7 @@ static inline int scroll_x(int speed, int frame)
 
 static inline int scroll_y(int speed, int frame)
 {
-    return modulo((15 * speed * frame) >> 6, H);
+    return modulo((75 * speed * frame) >> 8, H);
 }
 
 // Sway offsets and animation phases of a bird: bird_motion() in the model.
@@ -656,7 +659,7 @@ static void star_slot_step(int *age, int *path, int flying, int takes, int moves
 // for the shooting stars (flag 3).
 typedef struct { int number, center_on, center_x, center_y, half; } Direction;
 
-// Advance from the frame just shown ('frame', 0..2047) to the next: Sequencer.tick() in the
+// Advance from the frame just shown ('frame', 0 .. LOOP - 1) to the next: Sequencer.tick() in the
 // model.  'request': the starburst button was down during that frame.  'script': a player
 // program directs the show (0: the sequencer throws its own dice).
 static void sequencer_tick(Sequencer *s, int frame, int request, const Direction *script)
@@ -1502,7 +1505,7 @@ void fp_reset(int ui_in)
 // The picture of the frame the chip is on: render() in the model, with what the player gives it.
 void fp_render(void)
 {
-    int frame      = frame_number % PERIOD;                 // the prisms use the counter's low 11 bits
+    int frame      = frame_number % LOOP;                   // the prisms use the counter's low 13 bits (11 but for the scroll down)
     int scripted   = streaming && is_scripted();
     int planes_off = scripted && (row.flags & 2) != 0;
     int light_off  = scripted && (row.flags & 4) != 0;
@@ -1589,7 +1592,7 @@ void fp_step(int ui_in)
     if (freeze)
         return;
     Direction direction = {row.number, row.flags & 1, row.center_x, row.center_y, (row.flags >> 3) & 1};
-    sequencer_tick(&sequencer, frame_number % PERIOD, request, scripted ? &direction : 0);
+    sequencer_tick(&sequencer, frame_number % LOOP, request, scripted ? &direction : 0);
     frame_number = (frame_number + 1) % STAR_PERIOD;
 }
 
